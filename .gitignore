@@ -1,21 +1,15 @@
-# Dependencies
 node_modules/
-/package-lock.json
-
-# Local Environment Credentials
 .env
-
-# WhatsApp Active Sessions (Private authentication tokens)
+.env.*
+!.env.example
+auth_session/
 .ww-session/
-
-# System and Service Logs
-logs/
+.ww-cache/
+.wwebjs_auth/
+.wwebjs_cache/
+creds.json
 *.log
-
-# Diagnostic screenshots/backups
-login_backup.html
-*.html.bak
-
-# OS Metadata
+logs/
+*.bak
 .DS_Store
 Thumbs.db

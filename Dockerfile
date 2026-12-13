@@ -1,25 +1,9 @@
-FROM node:18-alpine
-
+FROM node:22-bookworm-slim
 WORKDIR /app
-
-RUN apk add --no-cache \
-    chromium \
-    nss \
-    freetype \
-    harfbuzz \
-    ca-certificates \
-    ttf-freefont \
-    git
-
-ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true \
-    PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser \
-    PORT=10000
-
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git && rm -rf /var/lib/apt/lists/*
+ENV NODE_ENV=production PORT=10000
 COPY package*.json ./
-RUN npm install
-
+RUN if [ -f package-lock.json ]; then npm ci --omit=dev; else npm install --omit=dev; fi
 COPY . .
-
 EXPOSE 10000
-
-CMD ["npm", "start"]
+CMD ["node", "server.js"]

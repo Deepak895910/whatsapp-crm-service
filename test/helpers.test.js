@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizePhone,parseMessage,equalSecret,disconnectAction,retryDelay} from '../helpers.js';
+test('local number beginning 91 is still prefixed',()=>assert.equal(normalizePhone('9123456789'),'919123456789'));
+test('international and formatted numbers',()=>{assert.equal(normalizePhone('+44 7700 900123'),'447700900123');assert.equal(normalizePhone('91 9876543210'),'919876543210');});
+test('invalid numbers',()=>{for(const x of ['abc','123','123@s.whatsapp.net',null,'0000000000']) {assert.throws(()=>normalizePhone(x));}});
+test('number and phone aliases',()=>assert.equal(parseMessage({number:'9876543210',message:'hi'}).content.text,'hi'));
+test('PDF and text payload',()=>{const result=parseMessage({phone:'9876543210',fileBase64:Buffer.from('%PDF-1.4\n').toString('base64'),message:'Receipt'});assert.equal(result.content.mimetype,'application/pdf');assert.equal(result.content.caption,'Receipt');});
+test('reject malformed PDF and blank messages',()=>{assert.throws(()=>parseMessage({phone:'9876543210',fileBase64:'YQ=='}));assert.throws(()=>parseMessage({phone:'9876543210',message:' '}));});
+test('secret validation',()=>{assert.equal(equalSecret('secret','secret'),true);assert.equal(equalSecret('different','secret'),false);assert.equal(equalSecret(['secret'],'secret'),false);});
+test('stop only on terminal disconnects; backoff transient failures',()=>{for(const x of [401,403,411,440])assert.equal(disconnectAction(x),'stop');for(const x of [408,500,515,503])assert.equal(disconnectAction(x),'retry');assert.equal(retryDelay(0),3000);assert.equal(retryDelay(10),60000);});
